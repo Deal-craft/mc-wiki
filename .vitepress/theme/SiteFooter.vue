@@ -6,9 +6,13 @@
           <img src="/logo.svg" alt="لوگوی پلی‌پدیا" width="36" height="36" loading="lazy" style="border-radius: 8px;" />
           <strong style="font-size: 16px; color: var(--mc-text-strong);">پلی‌پدیا (PlayPedia)</strong>
         </div>
-        <p style="margin: 0; font-size: 13px; color: var(--mc-text-muted); line-height: 1.8;">
-          مرجع تخصصی و دانشنامه فارسی ماینکرفت؛ رادار زنده سرورهای ایرانی و جهانی، بانک فارم‌های تست‌شده ۱.۲۱، مرکز دانلود مادهای Fabric و Forge و راهنمای رفع ارورهای بازی.
+        <p style="margin: 0 0 12px; font-size: 13px; color: var(--mc-text-muted); line-height: 1.8;">
+          مرجع تخصصی و دانشنامه فارسی ماینکرفت؛ رادار زنده سرورهای ایرانی و جهانی، کدهای دستوری ۱.۲۱، مرکز دانلود مادهای Fabric و Forge و راهنمای رفع ارورهای بازی.
         </p>
+        <div style="display: flex; gap: 14px; font-size: 13px;">
+          <a href="/about" style="color: var(--mc-accent); text-decoration: none; font-weight: 700;">درباره ما</a>
+          <a href="/contact" style="color: var(--mc-accent); text-decoration: none; font-weight: 700;">تماس با ما و ثبت سرور</a>
+        </div>
       </div>
 
       <nav class="mc-footer-links" aria-label="دسترسی سریع به بخش‌های اصلی">
@@ -33,12 +37,11 @@
         <div>
           <div class="mc-footer-heading">آموزش‌های پرکاربرد</div>
           <ul>
-            <li><a href="/iron-farm">فارم آهن ۱.۲۱ (جاوا و بدراک)</a></li>
-            <li><a href="/gold-xp-farm">مگافارم طلا و XP سقف ندر</a></li>
-            <li><a href="/enderman-xp-farm">فارم XP اندرمن (۴۵ ثانیه)</a></li>
-            <li><a href="/villager_trading_farm">فارم تکثیر ویلجر و Mending</a></li>
+            <li><a href="/minecraft-commands">کدهای دستوری و تقلب ۱.۲۱</a></li>
             <li><a href="/optifine">آموزش و دانلود اپتی‌فاین</a></li>
             <li><a href="/minecraft_dns_ping_fix">بهترین DNS و کاهش پینگ</a></li>
+            <li><a href="/launchers-guide">مقایسه بهترین لانچرها</a></li>
+            <li><a href="/iron-farm">فارم آهن ۱.۲۱ (جاوا و بدراک)</a></li>
             <li><a href="/survival-guide">بهترین ارتفاع دایموند و ندرایت</a></li>
           </ul>
         </div>
@@ -47,7 +50,7 @@
 
     <div class="mc-footer-bottom">
       <span>© ۱۴۰۵ پلی‌پدیا (PlayPedia.ir) — تمامی آموزش‌ها برای ماینکرفت ۱.۲۱ (Java &amp; Bedrock) بروزرسانی شده‌اند.</span>
-      <span>طراحی‌شده بر پایه استانداردهای سئو و هسته پرسرعت VitePress</span>
+      <span><a href="/about" style="color: inherit; text-decoration: none;">درباره پلی‌پدیا</a> · <a href="/contact" style="color: inherit; text-decoration: none;">تماس با ما</a></span>
     </div>
   </footer>
 </template>

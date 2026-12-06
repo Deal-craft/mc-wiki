@@ -1,16 +1,16 @@
 <template>
-  <section v-if="frontmatter.layout !== 'page' && !frontmatter.isRedirect" class="mc-comments-wrapper" aria-label="دیدگاه‌ها و پرسش و پاسخ">
+  <section v-if="frontmatter.layout !== 'page' && !frontmatter.isRedirect && !frontmatter.noComments" class="mc-comments-wrapper" aria-label="دیدگاه‌ها و پرسش و پاسخ">
     <div class="mc-comments-header">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <h2 style="margin: 0 !important; border: none !important; padding: 0 !important; font-size: 18px !important;">💬 دیدگاه‌ها، تجربیات و پرسش و پاسخ پلیرها ({{ toPersianDigits(comments.length) }})</h2>
-        <span class="mc-tag mc-tag-green">⚡ ثبت فوری در ویکی</span>
+        <h2 style="margin: 0 !important; border: none !important; padding: 0 !important; font-size: 18px !important;">💬 دیدگاه‌ها و پرسش و پاسخ پلیرها ({{ toPersianDigits(comments.length) }})</h2>
+        <span class="mc-tag mc-tag-green">⚡ ارسال دیدگاه</span>
       </div>
       <p style="margin-top: 8px !important;">سوال، تجربه، آی‌پی سرور یا ترفند جدیدی برای این بخش دارید؟ اینجا بنویسید تا سایر پلیرها استفاده کنند.</p>
     </div>
 
     <div class="mc-comment-form">
       <div class="mc-form-row">
-        <input v-model="name" type="text" placeholder="نام یا آیدی ماینکرفت شما (مثلاً Amir_MC)..." class="mc-input" aria-label="نام یا آیدی شما" />
+        <input v-model="name" type="text" placeholder="نام یا آیدی ماینکرفت شما..." class="mc-input" aria-label="نام یا آیدی شما" />
         <select v-model="type" class="mc-input mc-select" aria-label="نوع دیدگاه">
           <option value="نظر یا سوال">💭 نظر یا سوال</option>
           <option value="تجربه و ترفند بازی">🔥 تجربه و ترفند بازی</option>
@@ -21,12 +21,12 @@
       </div>
       <textarea v-model="text" rows="3" placeholder="متن نظر، سوال، مشخصات سرور یا ترفند خود را اینجا بنویسید..." class="mc-input mc-textarea" aria-label="متن دیدگاه"></textarea>
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-        <button @click="addComment" type="button" class="mc-btn mc-btn-primary" style="border:none; cursor:pointer;">ارسال دیدگاه در ویکی 🚀</button>
+        <button @click="addComment" type="button" class="mc-btn mc-btn-primary" style="border:none; cursor:pointer;">ارسال دیدگاه 🚀</button>
         <span v-if="submittedMsg" style="color: #1bd96a; font-size: 13.5px; font-weight: 700;">{{ submittedMsg }}</span>
       </div>
     </div>
 
-    <div class="mc-comments-list">
+    <div v-if="comments.length > 0" class="mc-comments-list">
       <div v-for="(c, idx) in comments" :key="c.id || idx" class="mc-comment-item">
         <div class="mc-comment-top">
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -62,6 +62,10 @@
       </div>
     </div>
 
+    <div v-else class="mc-empty-state" style="padding: 18px; font-size: 13.5px;">
+      هنوز دیدگاهی برای این صفحه ثبت نشده است؛ اولین نفری باشید که سوال یا تجربه خود را ثبت می‌کند.
+    </div>
+
     <div v-if="GISCUS_CONFIG.enabled" ref="giscusContainer" style="margin-top: 28px;"></div>
   </section>
 </template>
@@ -73,13 +77,12 @@ import { formatRelativeTime, toPersianDigits } from './dateUtils.js'
 
 const GISCUS_CONFIG = {
   enabled: false,
-  repo: 'USERNAME/REPO_NAME',
+  repo: 'Deal-craft/mc-wiki',
   repoId: '',
   category: 'General',
   categoryId: ''
 }
 
-const DAY_MS = 86400000
 const route = useRoute()
 const { frontmatter } = useData()
 const name = ref('')
@@ -90,38 +93,11 @@ const giscusContainer = ref(null)
 const nowTick = ref(Date.now())
 let tickTimer = null
 
-const defaultCommentsByPath = {
-  '/aternos': [
-    { id: 'at1', name: 'Amir_MC', type: 'تجربه و ترفند بازی', initialDaysAgo: 2, likes: 14, text: 'دمت گرم بابت آموزش! برای آترنوس حتماً هسته رو روی PaperMC بذارید و پلاگین ClearLag رو هم نصب کنید، لگ سرور کامل صفر میشه.' },
-    { id: 'at2', name: 'Sina_Craft', type: 'نظر یا سوال', initialDaysAgo: 5, likes: 8, text: 'من با روش GeyserMC که توضیح دادید با گوشی به سرور کامپیوتر دوستم وصل شدم، عالی کار می‌کنه!' }
-  ],
-  '/mods-hub': [
-    { id: 'md1', name: 'ParsaCraft', type: 'معرفی ماد یا فایل', initialDaysAgo: 3, likes: 19, text: 'ماد FerriteCore رو هم حتماً کنار Sodium بریزید، مصرف رم ماینکرفت رو روی لپ‌تاپ من نصف کرد و FPS از ۴۵ رفت روی ۱۴۰!' }
-  ],
-  '/hypixel': [
-    { id: 'hy1', name: 'Mahdi_BW', type: 'تجربه و ترفند بازی', initialDaysAgo: 1, likes: 27, text: 'برای بدوارز هایپیکسل حتماً با نسخه 1.8.9 و Lunar Client برید، رجیستر شدن ضربه‌ها و Speedbridge زدن زمین تا آسمون فرق می‌کنه!' },
-    { id: 'hy2', name: 'Aria_SkyBlock', type: 'پیشنهاد آپدیت مقاله', initialDaysAgo: 3, likes: 15, text: 'توی اسکای‌بلاک هایپیکسل برای شروع حتماً اول برسید به لول ۷ و Bazaar Flipping انجام بدید، خیلی سریع‌تر از مینیون‌های اولیه پول میده.' }
-  ],
-  '/donut-smp': [
-    { id: 'dn1', name: 'Reza_PvP', type: 'تجربه و ترفند بازی', initialDaysAgo: 2, likes: 21, text: 'توی DonutSMP اصلاً به هیچ‌کس tpa ندید! بیس من رو توی ارتفاع -50 زیر اقیانوس ساختم و با فارم بامبو و شارد روزانه ۵۰ میلیون درمیارم.' }
-  ],
-  '/servers-hub': [
-    { id: 'sh1', name: 'Kian_Gamer', type: 'نظر یا سوال', initialDaysAgo: 1, likes: 18, text: 'قابلیت نمایش زنده تعداد پلیرهای سرورها فوق‌العاده شده! پینگ تیرکس و مدکرفت برای اینترنت ایران عالیه.' }
-  ],
-  '/iron-farm': [
-    { id: 'if1', name: 'Nima_Builder', type: 'تجربه و ترفند بازی', initialDaysAgo: 2, likes: 16, text: 'فارم آهن روز اول Ianxofour رو توی ۱۰ دقیقه ساختم، بدون حتی یه دونه رداستون الان ۳ تا دبل چست پر از آهن دارم!' }
-  ]
-}
-
-const fallbackComments = [
-  { id: 'fb1', name: 'Amir_MC', type: 'تجربه و ترفند بازی', initialDaysAgo: 7, likes: 11, text: 'آموزش خیلی کامل و دقیق بود، تمام نکات به زبان ساده توضیح داده شده. دمتون گرم!' }
-]
-
 const comments = ref([])
 
 const getStorageKey = (path) => {
   const clean = path.replace(/\.html$/, '') || '/'
-  return `playpedia_v4_comments_${clean}`
+  return `playpedia_v5_comments_${clean}`
 }
 
 const saveToStorage = () => {
@@ -142,10 +118,10 @@ const loadComments = () => {
     const saved = localStorage.getItem(getStorageKey(clean))
     if (saved) {
       const parsed = JSON.parse(saved)
-      if (Array.isArray(parsed) && parsed.length > 0) {
+      if (Array.isArray(parsed)) {
         comments.value = parsed.map(c => ({
           ...c,
-          createdAt: Number(c.createdAt) || (Date.now() - (c.initialDaysAgo || 1) * DAY_MS)
+          createdAt: Number(c.createdAt) || Date.now()
         }))
         return
       }
@@ -153,12 +129,7 @@ const loadComments = () => {
   } catch (e) {
     // ignore corrupted storage
   }
-  const seedList = defaultCommentsByPath[clean] || fallbackComments
-  comments.value = seedList.map(c => ({
-    ...c,
-    createdAt: Date.now() - (c.initialDaysAgo || 2) * DAY_MS
-  }))
-  saveToStorage()
+  comments.value = []
 }
 
 const toggleLike = (idx) => {
@@ -194,7 +165,7 @@ const addComment = () => {
   saveToStorage()
   name.value = ''
   text.value = ''
-  submittedMsg.value = '✅ دیدگاه شما ثبت شد! زمان آن به صورت خودکار با گذشت هر روز آپدیت می‌شود.'
+  submittedMsg.value = '✅ دیدگاه شما با موفقیت ثبت شد.'
   setTimeout(() => { submittedMsg.value = '' }, 3500)
 }
 
@@ -259,7 +230,7 @@ watch(() => route.path, loadComments)
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 .mc-form-row {
   display: flex;

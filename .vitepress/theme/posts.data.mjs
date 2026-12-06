@@ -7,6 +7,8 @@ const HUB_PAGES = [
   '/mods-hub',
   '/farms-hub',
   '/errors-fix',
+  '/about',
+  '/contact',
   '/404',
   '/api-examples',
   '/markdown-examples'
